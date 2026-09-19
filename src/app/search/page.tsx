@@ -5,6 +5,7 @@ import { ArticleCard, BookCard, ScholarCard } from "@/components/ui/Cards";
 import { QACard } from "@/components/ui/QACard";
 import SaveButton from "@/components/SaveButton";
 import { AdminEditButton } from "@/components/admin/AdminEditButton";
+import { buildDiacriticRegex } from "@/lib/search-utils";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -18,27 +19,7 @@ function getYouTubeId(url: string) {
   return match ? match[1] : null;
 }
 
-function buildDiacriticRegex(query: string) {
-  // Escape regex special characters
-  const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  
-  // Mapping of common English letters to their transliterated diacritic forms
-  const map: Record<string, string> = {
-    'a': '[aāAĀ]',
-    'i': '[iīIĪ]',
-    'u': '[uūUŪ]',
-    's': '[sṣśšSṢŚŠ]',
-    'd': '[dḍDḌ]',
-    't': '[tṭTṬ]',
-    'z': '[zẓZẒ]',
-    'h': '[hḥHḤ]'
-  };
-  
-  // Replace plain letters with their diacritic equivalents
-  const withDiacritics = escaped.replace(/[aiusdtzh]/ig, (match) => map[match.toLowerCase()] || match);
-  
-  return `.*${withDiacritics}.*`;
-}
+
 
 const renderLectureCard = (lecture: any) => {
   const ytId = getYouTubeId(lecture.embed_url);

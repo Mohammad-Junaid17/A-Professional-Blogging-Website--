@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { ChevronRight, Clock, User, Calendar } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { createStaticClient } from "@/lib/supabase/static";
 import { MarkdownRenderer } from "@/components/MarkdownRenderer";
 import { TranslationWrapper } from "@/components/TranslationWrapper";
 import CommentSection from "@/components/CommentSection";
 import { notFound, redirect } from "next/navigation";
 import { AdminEditButton } from "@/components/admin/AdminEditButton";
-import { verifyAdmin } from "@/lib/auth-helpers";
+
 import { ShareButtons } from "@/components/ShareButtons";
 import SaveButton from "@/components/SaveButton";
 import { ArticleSchema, BreadcrumbSchema } from "@/components/JsonLd";
@@ -20,7 +20,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const supabase = await createClient();
+  const supabase = createStaticClient();
   const { data: article } = await supabase
     .from("articles")
     .select("title, excerpt, author, category")
@@ -53,6 +53,15 @@ export async function generateMetadata({
   };
 }
 
+export async function generateStaticParams() {
+  const supabase = createStaticClient();
+  const { data: articles } = await supabase
+    .from("articles")
+    .select("slug")
+    .eq("status", "published");
+  return (articles || []).map((a) => ({ slug: a.slug }));
+}
+
 // Ordered sub-topics for Aqā'id section
 const AQAID_SUBTOPICS = [
   "Mawlid",
@@ -68,8 +77,7 @@ const AQAID_SUBTOPICS = [
 
 export default async function ArticlePage(props: { params: Promise<{ slug: string }> }) {
   const params = await props.params;
-  const supabase = await createClient();
-  const adminSession = await verifyAdmin();
+  const supabase = createStaticClient();
 
   const { data: article } = await supabase
     .from("articles")
@@ -239,7 +247,7 @@ export default async function ArticlePage(props: { params: Promise<{ slug: strin
         originalContent={article.content || article.excerpt || ""}
         contentType="article"
         contentId={article.id}
-        editHref={adminSession ? `/admin/articles/${article.id}/edit?returnUrl=/articles/${article.slug}` : undefined}
+        editHref={`/admin/articles/${article.id}/edit?returnUrl=/articles/${article.slug}`}
       />
 
       {/* Footer */}

@@ -1,13 +1,13 @@
 import React from "react";
 import { notFound } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createStaticClient } from "@/lib/supabase/static";
 import { ChevronRight, BookOpen, ShieldAlert } from "lucide-react";
 import Link from "next/link";
 import { TranslationWrapper } from "@/components/TranslationWrapper";
 import { MarkdownRenderer } from "@/components/MarkdownRenderer";
 import CommentSection from "@/components/CommentSection";
 import { AdminEditButton } from "@/components/admin/AdminEditButton";
-import { verifyAdmin } from "@/lib/auth-helpers";
+
 import { ShareButtons } from "@/components/ShareButtons";
 import type { Metadata } from "next";
 
@@ -17,7 +17,7 @@ export async function generateMetadata(
   props: { params: Promise<{ id: string }> }
 ): Promise<Metadata> {
   const params = await props.params;
-  const supabase = await createClient();
+  const supabase = createStaticClient();
   const { data: contention } = await supabase
     .from("contentions")
     .select("claim, rebuttal")
@@ -34,10 +34,18 @@ export async function generateMetadata(
   };
 }
 
+export async function generateStaticParams() {
+  const supabase = createStaticClient();
+  const { data: contentions } = await supabase
+    .from("contentions")
+    .select("id")
+    .eq("status", "published");
+  return (contentions || []).map((c) => ({ id: c.id }));
+}
+
 export default async function ContentionDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const supabase = await createClient();
-  const adminSession = await verifyAdmin();
+  const supabase = createStaticClient();
   const { data: contention } = await supabase
     .from("contentions")
     .select("*")
@@ -94,7 +102,7 @@ export default async function ContentionDetailPage({ params }: { params: Promise
         originalContent={`## Rebuttal\n\n${contention.rebuttal}${contention.scholarly_response ? `\n\n---\n\n## Scholarly Response\n\n${contention.scholarly_response}` : ""}`}
         contentType="contentions"
         contentId={contention.id}
-        editHref={adminSession ? `/admin/contentions/${contention.id}/edit?returnUrl=/contentions/${contention.id}` : undefined}
+        editHref={`/admin/contentions/${contention.id}/edit?returnUrl=/contentions/${contention.id}`}
       />
 
       {/* Footer */}

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ShieldAlert, ChevronRight, BookOpen } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { createStaticClient } from "@/lib/supabase/static";
+import { buildDiacriticRegex, getTranslatedContentIds } from "@/lib/search-utils";
 import { MarkdownRenderer } from "@/components/MarkdownRenderer";
 import { AdminEditButton } from "@/components/admin/AdminEditButton";
 import { AdminAddButton } from "@/components/admin/AdminAddButton";
@@ -18,13 +19,21 @@ export const revalidate = 60;
 
 export default async function ContentionsPage(props: { searchParams: Promise<{ q?: string }> }) {
   const searchParams = await props.searchParams;
-  const supabase = await createClient();
+  const supabase = createStaticClient();
   const searchQuery = searchParams.q || "";
 
   let query = supabase.from("contentions").select("*").eq("status", "published").order("created_at", { ascending: false });
 
   if (searchQuery) {
-    query = query.ilike("claim", `%${searchQuery}%`);
+    const regexQuery = buildDiacriticRegex(searchQuery);
+    const safeOrRegex = `"${regexQuery.replace(/"/g, '""')}"`;
+    const translatedIds = await getTranslatedContentIds(supabase, searchQuery, "contentions");
+    
+    let orStr = `claim.imatch.${safeOrRegex}`;
+    if (translatedIds.length > 0) {
+      orStr += `,id.in.(${translatedIds.join(',')})`;
+    }
+    query = query.or(orStr);
   }
 
   const { data: contentions } = await query;

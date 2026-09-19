@@ -24,6 +24,7 @@ export function TranslationWrapper({
   const [translations, setTranslations] = useState<any[]>([]);
   const [requestedLanguages, setRequestedLanguages] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
+  const [isAdmin, setIsAdmin] = useState(false);
   const supabase = createClient();
 
   const LANGUAGES = [
@@ -43,6 +44,23 @@ export function TranslationWrapper({
     }
     loadTranslations();
   }, [contentType, contentId]);
+
+  // Client-side admin check so this component doesn't require server cookies
+  useEffect(() => {
+    async function checkAdmin() {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("role")
+        .eq("id", user.id)
+        .single();
+      if (profile && (profile.role === "admin" || profile.role === "moderator")) {
+        setIsAdmin(true);
+      }
+    }
+    checkAdmin();
+  }, []);
 
   const handleRequest = async (langCode: string) => {
     setRequestedLanguages((prev) => new Set(prev).add(langCode));
@@ -97,8 +115,8 @@ export function TranslationWrapper({
 
           {/* Right side controls */}
           <div className="flex items-center gap-6">
-            {/* Admin Edit Button — only rendered when editHref is provided */}
-          {editHref && (
+            {/* Admin Edit Button — only rendered when editHref is provided and user is admin */}
+          {editHref && isAdmin && (
             <Link
               href={editHref}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#1e1e2a] text-gray-600 dark:text-gray-400 hover:border-primary hover:text-primary transition-all shadow-sm text-[12px] font-semibold"

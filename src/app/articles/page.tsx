@@ -1,7 +1,8 @@
-﻿import { FileText, ChevronRight } from "lucide-react";
+import { FileText, ChevronRight } from "lucide-react";
 import { ArticleCard } from "@/components/ui/Cards";
 import { CategoryFilterBar } from "@/components/ui/CategoryFilterBar";
-import { createClient } from "@/lib/supabase/server";
+import { createStaticClient } from "@/lib/supabase/static";
+import { buildDiacriticRegex, getTranslatedContentIds } from "@/lib/search-utils";
 import { AdminAddButton } from "@/components/admin/AdminAddButton";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -17,7 +18,7 @@ export default async function ArticlesPage(props: {
   searchParams: Promise<{ category?: string; sub?: string; q?: string }>;
 }) {
   const searchParams = await props.searchParams;
-  const supabase = await createClient();
+  const supabase = createStaticClient();
   const currentCategory = searchParams.category || "";
   const currentSub = searchParams.sub || "";
   const searchQuery = searchParams.q || "";
@@ -30,7 +31,18 @@ export default async function ArticlesPage(props: {
 
   if (currentCategory) query = query.eq("category", currentCategory);
   if (currentSub) query = query.eq("sub_category", currentSub);
-  if (searchQuery) query = query.ilike("title", `%${searchQuery}%`);
+  
+  if (searchQuery) {
+    const regexQuery = buildDiacriticRegex(searchQuery);
+    const safeOrRegex = `"${regexQuery.replace(/"/g, '""')}"`;
+    const translatedIds = await getTranslatedContentIds(supabase, searchQuery, "article");
+    
+    let orStr = `title.imatch.${safeOrRegex}`;
+    if (translatedIds.length > 0) {
+      orStr += `,id.in.(${translatedIds.join(',')})`;
+    }
+    query = query.or(orStr);
+  }
 
   const { data: articles } = await query;
 

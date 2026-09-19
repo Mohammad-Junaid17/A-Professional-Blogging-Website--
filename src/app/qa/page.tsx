@@ -1,8 +1,9 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { HelpCircle, ChevronRight } from "lucide-react";
 import { QACard } from "@/components/ui/QACard";
 import { CategoryFilterBar } from "@/components/ui/CategoryFilterBar";
-import { createClient } from "@/lib/supabase/server";
+import { createStaticClient } from "@/lib/supabase/static";
+import { buildDiacriticRegex, getTranslatedContentIds } from "@/lib/search-utils";
 import SubmitQuestionButton from "@/components/SubmitQuestionButton";
 import { AdminAddButton } from "@/components/admin/AdminAddButton";
 import type { Metadata } from "next";
@@ -15,13 +16,23 @@ export const metadata: Metadata = {
 
 export default async function QAPage(props: { searchParams: Promise<{ category?: string; q?: string }> }) {
   const searchParams = await props.searchParams;
-  const supabase = await createClient();
+  const supabase = createStaticClient();
   const currentCategory = searchParams.category || "";
   const searchQuery = searchParams.q || "";
 
   let query = supabase.from("qa_entries").select("*").eq("status", "answered").order("created_at", { ascending: false });
   if (currentCategory) query = query.eq("category", currentCategory);
-  if (searchQuery) query = query.or(`question.ilike.%${searchQuery}%,answer.ilike.%${searchQuery}%`);
+  if (searchQuery) {
+    const regexQuery = buildDiacriticRegex(searchQuery);
+    const safeOrRegex = `"${regexQuery.replace(/"/g, '""')}"`;
+    const translatedIds = await getTranslatedContentIds(supabase, searchQuery, "qa");
+    
+    let orStr = `question.imatch.${safeOrRegex},answer.imatch.${safeOrRegex}`;
+    if (translatedIds.length > 0) {
+      orStr += `,id.in.(${translatedIds.join(',')})`;
+    }
+    query = query.or(orStr);
+  }
   const { data: qaEntries } = await query;
 
   const { data: categoryData } = await supabase.from("categories").select("name").or("content_type.eq.qa,content_type.is.null").order("name", { ascending: true });

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Video, ChevronRight, Clock } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { createStaticClient } from "@/lib/supabase/static";
+import { buildDiacriticRegex, getTranslatedContentIds } from "@/lib/search-utils";
 import { AdminAddButton } from "@/components/admin/AdminAddButton";
 import { AdminEditButton } from "@/components/admin/AdminEditButton";
 import { CategoryFilterBar } from "@/components/ui/CategoryFilterBar";
@@ -25,7 +26,7 @@ function getYouTubeId(url: string): string | null {
 
 export default async function LecturesPage(props: { searchParams: Promise<{ category?: string; channel?: string; q?: string }> }) {
   const searchParams = await props.searchParams;
-  const supabase = await createClient();
+  const supabase = createStaticClient();
 
   const currentCategory = searchParams.category || "";
   const currentChannel = searchParams.channel || "";
@@ -54,7 +55,15 @@ export default async function LecturesPage(props: { searchParams: Promise<{ cate
     query = query.eq("category", currentCategory);
   }
   if (searchQuery) {
-    query = query.ilike("title", `%${searchQuery}%`);
+    const regexQuery = buildDiacriticRegex(searchQuery);
+    const safeOrRegex = `"${regexQuery.replace(/"/g, '""')}"`;
+    const translatedIds = await getTranslatedContentIds(supabase, searchQuery, "lectures");
+    
+    let orStr = `title.imatch.${safeOrRegex}`;
+    if (translatedIds.length > 0) {
+      orStr += `,id.in.(${translatedIds.join(',')})`;
+    }
+    query = query.or(orStr);
   }
 
   const { data: lectures } = await query;

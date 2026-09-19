@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { MapPin, BookOpen } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { createStaticClient } from "@/lib/supabase/static";
 import { notFound } from "next/navigation";
 import { BookCard } from "@/components/ui/Cards";
 import { TranslationWrapper } from "@/components/TranslationWrapper";
 import { MarkdownRenderer } from "@/components/MarkdownRenderer";
 import CommentSection from "@/components/CommentSection";
 import { AdminEditButton } from "@/components/admin/AdminEditButton";
-import { verifyAdmin } from "@/lib/auth-helpers";
+
 import SaveButton from "@/components/SaveButton";
 import { PersonSchema, BreadcrumbSchema } from "@/components/JsonLd";
 import type { Metadata } from "next";
@@ -20,7 +20,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const supabase = await createClient();
+  const supabase = createStaticClient();
   const { data: scholar } = await supabase
     .from("scholars")
     .select("name_english, bio, madhab, origin")
@@ -52,10 +52,18 @@ export async function generateMetadata({
   };
 }
 
+export async function generateStaticParams() {
+  const supabase = createStaticClient();
+  const { data: scholars } = await supabase
+    .from("scholars")
+    .select("slug")
+    .eq("status", "published");
+  return (scholars || []).map((s) => ({ slug: s.slug }));
+}
+
 export default async function ScholarPage(props: { params: Promise<{ slug: string }> }) {
   const params = await props.params;
-  const supabase = await createClient();
-  const adminSession = await verifyAdmin();
+  const supabase = createStaticClient();
 
   const { data: scholar } = await supabase
     .from("scholars")
@@ -164,7 +172,7 @@ export default async function ScholarPage(props: { params: Promise<{ slug: strin
             originalContent={scholar.bio || "Biography details not available."}
             contentType="scholars"
             contentId={scholar.id}
-            editHref={adminSession ? `/admin/scholars/${scholar.id}/edit?returnUrl=/scholars/${scholar.slug}` : undefined}
+            editHref={`/admin/scholars/${scholar.id}/edit?returnUrl=/scholars/${scholar.slug}`}
           />
         </div>
 

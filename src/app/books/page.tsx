@@ -1,7 +1,8 @@
-﻿import { BookOpen, ChevronRight } from "lucide-react";
+import { BookOpen, ChevronRight } from "lucide-react";
 import { BookCard } from "@/components/ui/Cards";
 import { CategoryFilterBar } from "@/components/ui/CategoryFilterBar";
-import { createClient } from "@/lib/supabase/server";
+import { createStaticClient } from "@/lib/supabase/static";
+import { buildDiacriticRegex, getTranslatedContentIds } from "@/lib/search-utils";
 import { AdminAddButton } from "@/components/admin/AdminAddButton";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -14,13 +15,23 @@ export const metadata: Metadata = {
 
 export default async function BooksPage(props: { searchParams: Promise<{ category?: string; q?: string }> }) {
   const searchParams = await props.searchParams;
-  const supabase = await createClient();
+  const supabase = createStaticClient();
   const currentCategory = searchParams.category || "";
   const searchQuery = searchParams.q || "";
 
   let query = supabase.from("books").select("*").eq("status", "published").order("created_at", { ascending: false });
   if (currentCategory) query = query.ilike("category", `%${currentCategory}%`);
-  if (searchQuery) query = query.ilike("title", `%${searchQuery}%`);
+  if (searchQuery) {
+    const regexQuery = buildDiacriticRegex(searchQuery);
+    const safeOrRegex = `"${regexQuery.replace(/"/g, '""')}"`;
+    const translatedIds = await getTranslatedContentIds(supabase, searchQuery, "books");
+    
+    let orStr = `title.imatch.${safeOrRegex}`;
+    if (translatedIds.length > 0) {
+      orStr += `,id.in.(${translatedIds.join(',')})`;
+    }
+    query = query.or(orStr);
+  }
   const { data: books } = await query;
 
   const { data: categoryData } = await supabase.from("categories").select("name").or("content_type.eq.books,content_type.is.null").order("name", { ascending: true });

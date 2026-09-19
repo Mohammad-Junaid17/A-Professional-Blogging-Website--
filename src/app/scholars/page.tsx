@@ -1,7 +1,8 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { Users, ChevronRight } from "lucide-react";
 import { ScholarCard } from "@/components/ui/Cards";
-import { createClient } from "@/lib/supabase/server";
+import { createStaticClient } from "@/lib/supabase/static";
+import { buildDiacriticRegex, getTranslatedContentIds } from "@/lib/search-utils";
 import { AdminAddButton } from "@/components/admin/AdminAddButton";
 import { CategoryFilterBar } from "@/components/ui/CategoryFilterBar";
 import type { Metadata } from "next";
@@ -16,13 +17,23 @@ const MADHABS = ["Hanafi", "Maliki", "Shafi'i", "Hanbali"];
 
 export default async function ScholarsPage(props: { searchParams: Promise<{ madhab?: string; q?: string }> }) {
   const searchParams = await props.searchParams;
-  const supabase = await createClient();
+  const supabase = createStaticClient();
   const currentMadhab = searchParams.madhab || "";
   const searchQuery = searchParams.q || "";
 
   let query = supabase.from("scholars").select("*").eq("status", "published").order("name_english", { ascending: true });
   if (currentMadhab) query = query.ilike("madhab", `%${currentMadhab}%`);
-  if (searchQuery) query = query.ilike("name_english", `%${searchQuery}%`);
+  if (searchQuery) {
+    const regexQuery = buildDiacriticRegex(searchQuery);
+    const safeOrRegex = `"${regexQuery.replace(/"/g, '""')}"`;
+    const translatedIds = await getTranslatedContentIds(supabase, searchQuery, "scholars");
+    
+    let orStr = `name_english.imatch.${safeOrRegex}`;
+    if (translatedIds.length > 0) {
+      orStr += `,id.in.(${translatedIds.join(',')})`;
+    }
+    query = query.or(orStr);
+  }
   const { data: scholars } = await query;
 
   const { data: countData } = await supabase.from("scholars").select("madhab").eq("status", "published");

@@ -1,22 +1,30 @@
 import React from "react";
 import { notFound, redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createStaticClient } from "@/lib/supabase/static";
 import { ChevronRight, Calendar, User, Tag } from "lucide-react";
 import Link from "next/link";
 import { MarkdownRenderer } from "@/components/MarkdownRenderer";
 import { TranslationWrapper } from "@/components/TranslationWrapper";
 import CommentSection from "@/components/CommentSection";
 import { AdminEditButton } from "@/components/admin/AdminEditButton";
-import { verifyAdmin } from "@/lib/auth-helpers";
+
 import { ShareButtons } from "@/components/ShareButtons";
 import SaveButton from "@/components/SaveButton";
 
 export const revalidate = 60; // revalidate every 60 seconds
 
+export async function generateStaticParams() {
+  const supabase = createStaticClient();
+  const { data: qaEntries } = await supabase
+    .from("qa_entries")
+    .select("id")
+    .eq("status", "answered");
+  return (qaEntries || []).map((q) => ({ id: q.id }));
+}
+
 export default async function QADetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const supabase = await createClient();
-  const adminSession = await verifyAdmin();
+  const supabase = createStaticClient();
   const { data: qa } = await supabase
     .from("qa_entries")
     .select("*")
@@ -120,7 +128,7 @@ export default async function QADetailPage({ params }: { params: Promise<{ id: s
           originalContent={`## Question\n\n${qa.question}\n\n## Answer\n\n${qa.admin_answer || qa.answer || "No answer provided yet."}`}
           contentType="qa"
           contentId={qa.id}
-          editHref={adminSession ? `/admin/qa/${qa.id}/edit?returnUrl=/qa/${qa.id}` : undefined}
+          editHref={`/admin/qa/${qa.id}/edit?returnUrl=/qa/${qa.id}`}
         />
       </div>
 

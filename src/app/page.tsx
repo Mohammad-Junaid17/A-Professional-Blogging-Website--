@@ -2,13 +2,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BookOpen, Users, FileText, HelpCircle } from "lucide-react";
 import { ArticleCard, BookCard, ScholarCard } from "@/components/ui/Cards";
-import { createClient } from "@/lib/supabase/server";
+import { createStaticClient } from "@/lib/supabase/static";
 import { WebSiteSchema } from "@/components/JsonLd";
 
 export const revalidate = 60; // Revalidate every minute
 
 export default async function Home() {
-  const supabase = await createClient();
+  const supabase = createStaticClient();
   
   // Fetch initial data
   const { data: articles } = await supabase.from('articles').select('*').order('created_at', { ascending: false }).limit(3);
