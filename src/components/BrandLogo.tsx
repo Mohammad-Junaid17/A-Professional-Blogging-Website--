@@ -18,7 +18,7 @@ export function BrandLogo({
 }: BrandLogoProps) {
   return (
     <img
-      src="/logo.png"
+      src="/logo-header.png"
       alt={SITE_NAME}
       className={`${sizeClasses[size]} w-auto object-contain select-none ${className}`}
     />
