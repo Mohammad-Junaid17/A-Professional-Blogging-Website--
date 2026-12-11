@@ -6,11 +6,12 @@ import { QACard } from "@/components/ui/QACard";
 import SaveButton from "@/components/SaveButton";
 import { AdminEditButton } from "@/components/admin/AdminEditButton";
 import { buildDiacriticRegex } from "@/lib/search-utils";
+import { SITE_NAME } from "@/lib/site-config";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Search",
-  description: "Search across articles, books, scholars, Q&A, and lectures on Islam360.",
+  description: `Search across articles, books, scholars, Q&A, and lectures on ${SITE_NAME}.`,
 };
 
 function getYouTubeId(url: string) {

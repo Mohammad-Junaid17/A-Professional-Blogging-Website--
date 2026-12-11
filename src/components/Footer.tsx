@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BookOpen, Mail, Send, Globe } from "lucide-react";
+import { SITE_NAME } from "@/lib/site-config";
 
 const TwitterIcon = ({ size = 20 }: { size?: number }) => (
   <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -33,13 +34,12 @@ export default function Footer() {
           
           {/* Column 1 */}
           <div className="space-y-4">
-            <Link href="/" className="flex items-center gap-1.5 group">
-              <div className="w-10 h-10 flex items-center justify-center">
-                <img src="/MuftieAzam2.png" alt="Logo" className="w-full h-full object-contain brightness-0 invert" />
-              </div>
-              <span className="font-bold text-white text-xl">
-                Islam360
-              </span>
+            <Link href="/" className="inline-block group" aria-label={SITE_NAME}>
+              <img
+                src="/logo-footer.png"
+                alt={`${SITE_NAME} — The Path of A'la Hazrat`}
+                className="w-full max-w-[255px] h-auto object-contain group-hover:opacity-90 transition-opacity"
+              />
             </Link>
             <p className="text-gray-400 text-sm leading-relaxed">
               A comprehensive knowledge hub for Islamic sciences, jurisprudence, theology, and general Islamic learning.
@@ -106,7 +106,7 @@ export default function Footer() {
 
         <div className="border-t border-[#404850] pt-6 flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-sm text-gray-500 text-center md:text-left">
-            © {new Date().getFullYear()} Islam360. All rights reserved.
+            © {new Date().getFullYear()} {SITE_NAME}. All rights reserved.
           </p>
           <div className="flex items-center space-x-4 text-gray-500">
             <a href="https://x.com/sugemadinah" target="_blank" rel="noopener noreferrer" aria-label="Twitter" className="hover:text-primary transition-colors"><TwitterIcon size={20} /></a>

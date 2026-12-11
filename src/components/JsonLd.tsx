@@ -3,6 +3,8 @@
  * These inject <script type="application/ld+json"> into the page head.
  */
 
+import { SITE_NAME, SITE_URL } from "@/lib/site-config";
+
 // ── WebSite + Organization (Homepage) ──
 export function WebSiteSchema() {
   const schema = {
@@ -10,9 +12,9 @@ export function WebSiteSchema() {
     "@graph": [
       {
         "@type": "WebSite",
-        "@id": "https://islam360.ridawiway.com/#website",
-        url: "https://islam360.ridawiway.com",
-        name: "Islam360",
+        "@id": `${SITE_URL}/#website`,
+        url: SITE_URL,
+        name: SITE_NAME,
         description:
           "A comprehensive encyclopaedia and educational platform for Islamic sciences, jurisprudence, theology, and Sunni scholarly tradition.",
         inLanguage: "en",
@@ -21,19 +23,19 @@ export function WebSiteSchema() {
           target: {
             "@type": "EntryPoint",
             urlTemplate:
-              "https://islam360.ridawiway.com/search?q={search_term_string}",
+              `${SITE_URL}/search?q={search_term_string}`,
           },
           "query-input": "required name=search_term_string",
         },
       },
       {
         "@type": "Organization",
-        "@id": "https://islam360.ridawiway.com/#organization",
-        name: "Islam360",
-        url: "https://islam360.ridawiway.com",
+        "@id": `${SITE_URL}/#organization`,
+        name: SITE_NAME,
+        url: SITE_URL,
         logo: {
           "@type": "ImageObject",
-          url: "https://islam360.ridawiway.com/icon.png",
+          url: `${SITE_URL}/icon.png`,
         },
         sameAs: [
           "https://x.com/sugemadinah",
@@ -74,25 +76,25 @@ export function ArticleSchema({
     "@type": "Article",
     headline: title,
     description: description,
-    url: `https://islam360.ridawiway.com/articles/${slug}`,
-    image: image || "https://islam360.ridawiway.com/icon.png",
+    url: `${SITE_URL}/articles/${slug}`,
+    image: image || `${SITE_URL}/og-image.png`,
     datePublished: datePublished || undefined,
     dateModified: dateModified || datePublished || undefined,
     author: {
       "@type": "Person",
-      name: author || "Islam360",
+      name: author || SITE_NAME,
     },
     publisher: {
       "@type": "Organization",
-      name: "Islam360",
+      name: SITE_NAME,
       logo: {
         "@type": "ImageObject",
-        url: "https://islam360.ridawiway.com/icon.png",
+        url: `${SITE_URL}/icon.png`,
       },
     },
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": `https://islam360.ridawiway.com/articles/${slug}`,
+      "@id": `${SITE_URL}/articles/${slug}`,
     },
   };
 
@@ -153,7 +155,7 @@ export function PersonSchema({
     "@context": "https://schema.org",
     "@type": "Person",
     name: name,
-    url: `https://islam360.ridawiway.com/scholars/${slug}`,
+    url: `${SITE_URL}/scholars/${slug}`,
     description: description,
     image: image || undefined,
     birthDate: birthDate || undefined,
@@ -163,7 +165,7 @@ export function PersonSchema({
       : undefined,
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": `https://islam360.ridawiway.com/scholars/${slug}`,
+      "@id": `${SITE_URL}/scholars/${slug}`,
     },
   };
 

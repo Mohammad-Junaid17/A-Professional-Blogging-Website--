@@ -3,6 +3,7 @@ import React from "react";
 
 import { useState, Suspense } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { getAuthCallbackUrl } from "@/lib/site-config";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, BookOpen, Loader2, Mail, Lock } from "lucide-react";
 import Link from "next/link";
@@ -47,7 +48,7 @@ function SignInForm() {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: `${window.location.origin}/auth/callback${redirectTo !== '/' ? `?next=${redirectTo}` : ''}`,
+        redirectTo: getAuthCallbackUrl(redirectTo),
       },
     });
     if (error) setError(error.message);
@@ -60,7 +61,7 @@ function SignInForm() {
     }
     setLoading(true);
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/auth/callback?next=/auth/update-password`,
+      redirectTo: getAuthCallbackUrl("/auth/update-password"),
     });
     if (error) {
       setError(error.message);

@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
+import { SITE_NAME, SITE_URL } from "@/lib/site-config";
 
 export const metadata: Metadata = {
   title: "Content Usage Policy",
-  description: "Content Usage Policy for Islam360.",
+  description: `Content Usage Policy for ${SITE_NAME}.`,
 };
 
 export default function TermsAndConditions() {
@@ -23,29 +24,29 @@ export default function TermsAndConditions() {
           <p className="text-muted-foreground mb-4">Last updated: {new Date().toLocaleDateString()}</p>
           
           <h2 className="text-xl font-semibold mt-8 mb-4">Copyright</h2>
-          <p>Articles, fatawa, translations, references, page content, and related materials published on Islam360 may be shared, copied, distributed, or republished without modification, provided that reference to the original source is included.</p>
+          <p>Articles, fatawa, translations, references, page content, and related materials published on {SITE_NAME} may be shared, copied, distributed, or republished without modification, provided that reference to the original source is included.</p>
 
           <h2 className="text-xl font-semibold mt-8 mb-4">Use of Content</h2>
-          <p>Content from Islam360 may be shared, copied, reproduced, republished, uploaded, transmitted, distributed, stored, printed, or circulated in electronic, digital, physical, or other form, as long as the content is not edited or modified and proper reference to the original source is included.</p>
-          <p>The reference should clearly include the article title where available, the direct article link where available, and the website link: <a href="https://islam360.ridawiway.com" className="text-primary hover:underline">https://islam360.ridawiway.com</a>.</p>
+          <p>Content from {SITE_NAME} may be shared, copied, reproduced, republished, uploaded, transmitted, distributed, stored, printed, or circulated in electronic, digital, physical, or other form, as long as the content is not edited or modified and proper reference to the original source is included.</p>
+          <p>The reference should clearly include the article title where available, the direct article link where available, and the website link: <a href={SITE_URL} className="text-primary hover:underline">{SITE_URL}</a>.</p>
 
           <h2 className="text-xl font-semibold mt-8 mb-4">Required Attribution</h2>
-          <p>When referencing Islam360, attribution should be clear enough for readers to find the original source. A proper reference includes:</p>
+          <p>When referencing {SITE_NAME}, attribution should be clear enough for readers to find the original source. A proper reference includes:</p>
           <ul className="list-disc pl-6 space-y-2 my-4">
             <li>The name of the article or fatawa being referenced.</li>
             <li>The direct URL of the article page.</li>
-            <li>The website name, Islam360, with a link to <a href="https://islam360.ridawiway.com" className="text-primary hover:underline">https://islam360.ridawiway.com</a>.</li>
+            <li>The website name, {SITE_NAME}, with a link to <a href={SITE_URL} className="text-primary hover:underline">{SITE_URL}</a>.</li>
             <li>A note identifying that the content is shared from the original source.</li>
           </ul>
 
           <h2 className="text-xl font-semibold mt-8 mb-4">No Modification</h2>
-          <p>Editing, modifying, adapting, rewriting, translating, summarizing, excerpting in a misleading way, removing references, changing wording, or altering the meaning or scholarly context of content from Islam360 is strictly not allowed. Shared content must remain faithful to the original published source.</p>
+          <p>Editing, modifying, adapting, rewriting, translating, summarizing, excerpting in a misleading way, removing references, changing wording, or altering the meaning or scholarly context of content from {SITE_NAME} is strictly not allowed. Shared content must remain faithful to the original published source.</p>
 
           <h2 className="text-xl font-semibold mt-8 mb-4">Authors and Sources</h2>
-          <p>Some materials may include references to scholars, authors, publications, or source works. Those rights remain with their respective owners where applicable. Referencing Islam360 does not replace the need to preserve the original scholarly references shown within an article.</p>
+          <p>Some materials may include references to scholars, authors, publications, or source works. Those rights remain with their respective owners where applicable. Referencing {SITE_NAME} does not replace the need to preserve the original scholarly references shown within an article.</p>
 
           <h2 className="text-xl font-semibold mt-8 mb-4">Questions</h2>
-          <p>Permission is not required to share, reproduce, publish, or distribute unmodified material from Islam360, provided that reference to the original source is included. For questions about attribution, contact us at <a href="mailto:sugemadinah7@gmail.com" className="text-primary hover:underline">sugemadinah7@gmail.com</a>.</p>
+          <p>Permission is not required to share, reproduce, publish, or distribute unmodified material from {SITE_NAME}, provided that reference to the original source is included. For questions about attribution, contact us at <a href="mailto:sugemadinah7@gmail.com" className="text-primary hover:underline">sugemadinah7@gmail.com</a>.</p>
 
           <p className="mt-8 text-sm text-muted-foreground">This policy does not limit any rights that may be available under applicable law.</p>
         </div>

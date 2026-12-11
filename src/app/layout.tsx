@@ -8,6 +8,7 @@ import { Toaster } from 'react-hot-toast';
 import { AnalyticsTracker } from "@/components/AnalyticsTracker";
 import { CanonicalMeta } from "@/components/CanonicalMeta";
 import { StickyMobileCTA } from "@/components/StickyMobileCTA";
+import { SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site-config";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const serifFont = Playfair_Display({
@@ -23,10 +24,10 @@ const lora = Lora({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://islam360.ridawiway.com"),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Islam360 — Encyclopaedia of Sunni Islam",
-    template: "%s | Islam360",
+    default: `${SITE_NAME} — ${SITE_TAGLINE}`,
+    template: `%s | ${SITE_NAME}`,
   },
   description:
     "A comprehensive encyclopaedia and educational platform for Islamic sciences, jurisprudence (Fiqh), theology (Aqeedah), and Sunni scholarly tradition. Explore articles, books, Q&A, scholar biographies, and lectures.",
@@ -47,31 +48,31 @@ export const metadata: Metadata = {
     "Islamic knowledge",
     "Islamic jurisprudence",
   ],
-  authors: [{ name: "Islam360" }],
-  creator: "Islam360",
-  publisher: "Islam360",
+  authors: [{ name: SITE_NAME }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
   openGraph: {
     type: "website",
     locale: "en_US",
-    siteName: "Islam360",
-    title: "Islam360 — Encyclopaedia of Sunni Islam",
+    siteName: SITE_NAME,
+    title: `${SITE_NAME} — ${SITE_TAGLINE}`,
     description:
       "Explore articles, books, Q&A, scholar biographies, and lectures on Islamic sciences from the Ahl as-Sunnah tradition.",
     images: [
       {
-        url: "/icon.png",
-        width: 516,
-        height: 516,
-        alt: "Islam360 Logo",
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: `${SITE_NAME} — ${SITE_TAGLINE}`,
       },
     ],
   },
   twitter: {
-    card: "summary",
-    title: "Islam360 — Encyclopaedia of Sunni Islam",
+    card: "summary_large_image",
+    title: `${SITE_NAME} — ${SITE_TAGLINE}`,
     description:
       "Explore articles, books, Q&A, scholar biographies, and lectures on Islamic sciences from the Ahl as-Sunnah tradition.",
-    images: ["/icon.png"],
+    images: ["/og-image.png"],
     creator: "@sugemadinah",
   },
   verification: {

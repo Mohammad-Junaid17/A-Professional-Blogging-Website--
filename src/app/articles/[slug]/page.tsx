@@ -10,6 +10,7 @@ import { AdminEditButton } from "@/components/admin/AdminEditButton";
 import { ShareButtons } from "@/components/ShareButtons";
 import SaveButton from "@/components/SaveButton";
 import { ArticleSchema, BreadcrumbSchema } from "@/components/JsonLd";
+import { SITE_NAME, SITE_URL } from "@/lib/site-config";
 import type { Metadata } from "next";
 
 export const revalidate = 60;
@@ -166,9 +167,9 @@ export default async function ArticlePage(props: { params: Promise<{ slug: strin
       />
       <BreadcrumbSchema
         items={[
-          { name: "Home", url: "https://islam360.ridawiway.com" },
-          { name: "Articles", url: "https://islam360.ridawiway.com/articles" },
-          { name: article.title, url: `https://islam360.ridawiway.com/articles/${params.slug}` },
+          { name: "Home", url: SITE_URL },
+          { name: "Articles", url: `${SITE_URL}/articles` },
+          { name: article.title, url: `${SITE_URL}/articles/${params.slug}` },
         ]}
       />
       <AdminEditButton id={article.id} type="articles" returnUrl={`/articles?category=${encodeURIComponent(article.category)}`} />
@@ -259,7 +260,7 @@ export default async function ArticlePage(props: { params: Promise<{ slug: strin
             <SaveButton contentType="article" contentId={article.id} />
             <ShareButtons 
               title={article.title} 
-              text={`${article.title}\n\nA scholarly query answered by ${article.author || "Islam360"}\n\nRead now at:`}
+              text={`${article.title}\n\nA scholarly query answered by ${article.author || SITE_NAME}\n\nRead now at:`}
             />
           </div>
         </div>

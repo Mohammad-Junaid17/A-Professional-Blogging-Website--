@@ -10,6 +10,7 @@ import { AdminEditButton } from "@/components/admin/AdminEditButton";
 
 import { ShareButtons } from "@/components/ShareButtons";
 import SaveButton from "@/components/SaveButton";
+import { SITE_NAME } from "@/lib/site-config";
 
 export const revalidate = 60; // revalidate every 60 seconds
 
@@ -140,7 +141,7 @@ export default async function QADetailPage({ params }: { params: Promise<{ id: s
             <SaveButton contentType="qa" contentId={qa.id} />
             <ShareButtons 
               title={qa.title || qa.question} 
-              text={`${qa.title || qa.question}\n\nA scholarly query answered by ${qa.answered_by || "Islam360"}\n\nRead now at:`}
+              text={`${qa.title || qa.question}\n\nA scholarly query answered by ${qa.answered_by || SITE_NAME}\n\nRead now at:`}
             />
           </div>
         </div>

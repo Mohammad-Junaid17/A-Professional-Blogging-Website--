@@ -10,6 +10,7 @@ import { AdminEditButton } from "@/components/admin/AdminEditButton";
 
 import SaveButton from "@/components/SaveButton";
 import { PersonSchema, BreadcrumbSchema } from "@/components/JsonLd";
+import { SITE_URL } from "@/lib/site-config";
 import type { Metadata } from "next";
 
 export const revalidate = 60;
@@ -94,9 +95,9 @@ export default async function ScholarPage(props: { params: Promise<{ slug: strin
       />
       <BreadcrumbSchema
         items={[
-          { name: "Home", url: "https://islam360.ridawiway.com" },
-          { name: "Scholars", url: "https://islam360.ridawiway.com/scholars" },
-          { name: scholar.name_english, url: `https://islam360.ridawiway.com/scholars/${scholar.slug}` },
+          { name: "Home", url: SITE_URL },
+          { name: "Scholars", url: `${SITE_URL}/scholars` },
+          { name: scholar.name_english, url: `${SITE_URL}/scholars/${scholar.slug}` },
         ]}
       />
       <AdminEditButton id={scholar.id} type="scholars" returnUrl={`/scholars/${scholar.slug}`} />

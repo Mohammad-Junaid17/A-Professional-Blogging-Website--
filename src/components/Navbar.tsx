@@ -9,6 +9,8 @@ import {
 } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { BrandLogo } from "@/components/BrandLogo";
+import { SITE_NAME } from "@/lib/site-config";
 
 const mainLinks = [
   { href: "/", label: "Home", icon: Home },
@@ -134,11 +136,8 @@ export default function Navbar() {
     <nav className="sticky top-0 z-50 w-full bg-[#31373D] border-b border-[#404850]">
       <div className="container mx-auto px-4 h-16 flex items-center justify-between">
         {/* Logo */}
-        <Link href="/" className="flex items-center gap-3 group">
-          <img src="/logo.png" alt="Logo" className="h-10 w-auto object-contain brightness-0 invert" onError={(e) => { e.currentTarget.style.display = 'none' }} />
-          <span className="font-bold text-white text-xl hidden sm:block group-hover:opacity-90 transition-opacity">
-            Islam360
-          </span>
+        <Link href="/" className="flex items-center group" aria-label={SITE_NAME}>
+          <BrandLogo size="md" surface="dark" className="group-hover:opacity-90 transition-opacity" />
         </Link>
 
         {/* Desktop Navigation */}

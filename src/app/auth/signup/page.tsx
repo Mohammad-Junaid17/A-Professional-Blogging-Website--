@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { getAuthCallbackUrl, SITE_NAME } from "@/lib/site-config";
 import { ArrowRight, BookOpen, Loader2, Mail, Lock, User } from "lucide-react";
 import Link from "next/link";
 
@@ -44,6 +45,7 @@ export default function SignUpPage() {
       password,
       options: {
         data: { full_name: fullName },
+        emailRedirectTo: getAuthCallbackUrl(),
       },
     });
 
@@ -61,7 +63,7 @@ export default function SignUpPage() {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
+        redirectTo: getAuthCallbackUrl(),
       },
     });
     if (error) setError(error.message);
@@ -104,7 +106,7 @@ export default function SignUpPage() {
         </div>
 
         <h1 className="text-2xl font-bold font-serif text-center mb-1 text-foreground">Create Account</h1>
-        <p className="text-muted text-center text-sm mb-8">Join the Islam360 community</p>
+        <p className="text-muted text-center text-sm mb-8">Join the {SITE_NAME} community</p>
 
         {error && (
           <div className="bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20 p-3 rounded-lg text-sm mb-6">

@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { SITE_NAME } from '@/lib/site-config';
 
 export const metadata: Metadata = {
   title: "Page Not Found",
-  description: "The page or resource you are looking for does not exist on Islam360.",
+  description: `The page or resource you are looking for does not exist on ${SITE_NAME}.`,
   robots: { index: false, follow: true },
 };
 

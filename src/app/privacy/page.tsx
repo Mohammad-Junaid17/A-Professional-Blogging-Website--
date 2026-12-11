@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
+import { SITE_NAME } from "@/lib/site-config";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "Privacy Policy for Islam360.",
+  description: `Privacy Policy for ${SITE_NAME}.`,
 };
 
 export default function PrivacyPolicy() {
@@ -23,7 +24,7 @@ export default function PrivacyPolicy() {
           <p className="text-muted-foreground mb-4">Last updated: {new Date().toLocaleDateString()}</p>
           
           <h2 className="text-xl font-semibold mt-8 mb-4">1. Introduction</h2>
-          <p>Welcome to Islam360. We respect your privacy and are committed to protecting your personal data. This privacy policy will inform you as to how we look after your personal data when you visit our website.</p>
+          <p>Welcome to {SITE_NAME}. We respect your privacy and are committed to protecting your personal data. This privacy policy will inform you as to how we look after your personal data when you visit our website.</p>
 
           <h2 className="text-xl font-semibold mt-8 mb-4">2. The Data We Collect About You</h2>
           <p>We believe in minimal data collection. We only collect the information strictly necessary for you to use our services:</p>

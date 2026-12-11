@@ -9,6 +9,7 @@ import CommentSection from "@/components/CommentSection";
 import { AdminEditButton } from "@/components/admin/AdminEditButton";
 
 import { ShareButtons } from "@/components/ShareButtons";
+import { SITE_NAME } from "@/lib/site-config";
 import type { Metadata } from "next";
 
 export const revalidate = 60; // revalidate every 60 seconds
@@ -29,7 +30,7 @@ export async function generateMetadata(
   }
 
   return {
-    title: `Contention: ${contention.claim} | Islam360`,
+    title: `Contention: ${contention.claim} | ${SITE_NAME}`,
     description: contention.rebuttal.substring(0, 160).replace(/[#_*\[\]]/g, ""),
   };
 }

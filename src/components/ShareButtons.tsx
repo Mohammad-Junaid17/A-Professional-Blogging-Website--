@@ -2,12 +2,18 @@
 
 import { useState } from "react";
 import { Share2, Copy, Check } from "lucide-react";
+import { getRuntimeBaseUrl, SITE_URL } from "@/lib/site-config";
 
 export function ShareButtons({ title, text }: { title: string; text?: string }) {
   const [copied, setCopied] = useState(false);
 
+  function getShareUrl() {
+    if (typeof window === "undefined") return SITE_URL;
+    return `${getRuntimeBaseUrl()}${window.location.pathname}${window.location.search}`;
+  }
+
   async function handleShare() {
-    const url = window.location.href;
+    const url = getShareUrl();
     if (navigator.share) {
       try {
         await navigator.share({ title, text, url });
@@ -21,7 +27,7 @@ export function ShareButtons({ title, text }: { title: string; text?: string }) 
   }
 
   async function copyToClipboard(text?: string) {
-    const url = text ?? window.location.href;
+    const url = text ?? getShareUrl();
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);

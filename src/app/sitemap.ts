@@ -1,9 +1,10 @@
 import { MetadataRoute } from 'next';
 import { createClient } from '@/lib/supabase/server';
+import { SITE_URL } from '@/lib/site-config';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const supabase = await createClient();
-  const baseUrl = 'https://islam360.ridawiway.com';
+  const baseUrl = SITE_URL;
 
   // Fetch dynamic content to add to sitemap
   const { data: articles } = await supabase.from('articles').select('slug, created_at').eq('status', 'published');

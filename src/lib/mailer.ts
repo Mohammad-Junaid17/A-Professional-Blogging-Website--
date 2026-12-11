@@ -1,4 +1,5 @@
 import nodemailer from 'nodemailer';
+import { SITE_NAME } from '@/lib/site-config';
 
 export async function sendEmail({ to, subject, html }: { to: string, subject: string, html: string }) {
   const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM } = process.env;
@@ -25,7 +26,7 @@ export async function sendEmail({ to, subject, html }: { to: string, subject: st
     });
 
     await transporter.sendMail({
-      from: SMTP_FROM || '"Islam360" <noreply@example.com>',
+      from: SMTP_FROM || `"${SITE_NAME}" <noreply@example.com>`,
       to,
       subject,
       html,
